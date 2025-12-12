@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SugarCloudCafe | Menu</title>
+
+    <style>
+
+        body {
+            font-family: "Poppins", sans-serif;
+            background: url(images/bg3.jpg) no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 92%;
+            margin: 0 auto;
+            padding: 80px 0;
+        }
+
+        h1, h2 {
+            text-align: center;
+            font-family: "Great Vibes", cursive;
+            color: #ffd8b1;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        h1 { font-size: 75px; margin-bottom: 10px; }
+        h2 { font-size: 40px; margin: 60px 0 30px; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 35px;
+            justify-items: center;
+        }
+
+        .menu-card {
+            width: 100%;
+            max-width: 300px;
+            padding-bottom: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(6px);
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 210, 170, 0.15);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5), inset 0 0 35px rgba(255, 200, 150, 0.04);
+            transition: 0.35s ease;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 25px rgba(255, 220, 170, 0.25);
+        }
+
+        .menu-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            transition: 0.35s ease;
+        }
+
+        .menu-card:hover img {
+            transform: scale(1.08);
+        }
+
+        .menu-card h3 {
+            font-size: 24px;
+            text-align: center;
+            margin-top: 18px;
+            color: #ffe8d1;
+        }
+
+        .price {
+            font-size: 20px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffcb92;
+        }
+
+
+        .floating-cart {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #f7d9a4, #d5a86c);
+            color: #000;
+            padding: 18px 22px;
+            border-radius: 50%;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            font-size: 26px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 65px;
+            height: 65px;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            z-index: 999;
+        }
+
+        .floating-cart:hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 25px rgba(255, 228, 176, 0.8);
+        }
+
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: red;
+            padding: 4px 8px;
+            border-radius: 50%;
+            font-size: 14px;
+            color: #fff;
+            font-weight: bold;
+            animation: pop 0.25s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            60% { transform: scale(1.3); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .cart-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .qty-input {
+            width: 55px;
+            padding: 7px;
+            border-radius: 12px;
+            border: none;
+            margin-right: 12px;
+            text-align: center;
+            font-weight: 600;
+            color: #3b2316;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .add-btn {
+            padding: 10px 18px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            color: #3b2316;
+            background: linear-gradient(to right, #ffb97e, #ffce9f);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: 0.3s;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.07);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+        }
+
+    </style>
+</head>
+<body>
+
+
+<!-- FLOATING CART BUTTON -->
+<a href="cart.html" class="floating-cart">
+    🛒
+    <span id="cartCount" class="cart-count">0</span>
+</a>
+
+<div class="container">
+    <h1>SugarCloudCafe</h1>
+    <h2>Our Desserts</h2>
+
+    <div id="dessertMenu" class="menu-grid"></div>
+
+    <h2>Our Drinks</h2>
+    <div id="drinkMenu" class="menu-grid"></div>
+</div>
+
+<script>
+// dessert list
+const desserts = [
+    { name: "Chocolate Brownie", price: 10, img: "chocolate brownie.jpg" },
+    { name: "Cookies", price: 5, img: "cookies.jpg" },
+    { name: "Apple Pie", price: 19, img: "apple pie 1.jpg" },
+    { name: "Tiramisu", price: 18, img: "tiramisu.jpg" },
+    { name: "Chocolate Mousse", price: 23, img: "chocolate mousse.jpg" },
+    { name: "Creme Brulee", price: 25, img: "creme  brule.jpg" },
+    { name: "Matcha Cupcake", price: 9, img: "matcha cup.jpg" },
+    { name: "Pudding", price: 9, img: "pudding.jpg" },
+    { name: "Ice Cream", price: 4, img: "ice cream.jpg" },
+    { name: "Cheese Cake", price: 11, img: "cheese cake.jpg" }
+];
+
+
+//drink list
+const drinks = [
+    { name: "Americano", price: 8, img: "americano.jpg" },
+    { name: "Cappuccino", price: 10, img: "cappucino.jpg" },
+    { name: "Latte", price: 11, img: "latte.jpg" },
+    { name: "Mocha", price: 12, img: "mocha.jpg" },
+    { name: "Caramel Macchiato", price: 13, img: "caramel macchiato.jpg" },
+    { name: "Orange Juice", price: 7, img: "orange juice.jpg" },
+    { name: "Apple Juice", price: 7, img: "apple juice.jpg" },
+    { name: "Lemon Soda", price: 6, img: "lemon soda.jpg" },
+    { name: "Strawberry Soda", price: 6, img: "strawberry soda.jpg" },
+    { name: "Mango Smoothie", price: 9, img: "mango smoothie.jpg" }
+];
+
+
+function loadMenu(items, containerId) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+
+    items.forEach((item, index) => {
+        container.innerHTML += `
+            <div class="menu-card">
+                <img src="images/${item.img}" alt="${item.name}" />
+                <h3>${item.name}</h3>
+                <p class="price">RM ${item.price}</p>
+                <div class="cart-box">
+                    <input id="qty-${containerId}-${index}" type="number" min="1" value="1" class="qty-input" />
+                    <button class="add-btn" onclick="addToCart('${item.name}', ${item.price}, 'qty-${containerId}-${index}')">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+loadMenu(desserts, "dessertMenu");
+loadMenu(drinks, "drinkMenu");
+
+
+
+function getCart() {
+    return JSON.parse(sessionStorage.getItem("cart")) || [];
+}
+
+function saveCart(cart) {
+    sessionStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function updateCartCount() {
+    let cart = getCart();
+    let totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    let cartBtn = document.getElementById("cartCount");
+    cartBtn.textContent = totalQty;
+}
+
+function addToCart(name, price, qtyId) {
+    let quantity = parseInt(document.getElementById(qtyId).value);
+    if (quantity <= 0) return;
+
+    let cart = getCart();
+    let existing = cart.find(item => item.name === name);
+
+    if (existing) {
+        existing.quantity += quantity;
+    } else {
+        cart.push({ name, price, quantity });
+    }
+
+    saveCart(cart);
+    updateCartCount();
+}
+
+window.onload = updateCartCount;
+</script>
+
+</body>
+</html>

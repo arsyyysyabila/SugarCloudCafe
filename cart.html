@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Cart | SugarCloudCafe</title>
+
+<style>
+    body {
+        font-family: "Poppins", sans-serif;
+        background-color: #1e120f;
+        color: white;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .logout-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #f5d6a1;
+        color: #1e120f;
+        border: none;
+        padding: 10px 18px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    .logout-btn:hover {
+        background: #ffb97e;
+    }
+
+    h1 {
+        text-align: center;
+        padding: 25px 0;
+        color: #f5d6a1;
+        font-size: 35px;
+        margin: 0;
+        margin-top: 40px;
+    }
+
+    .cart-container {
+        width: 80%;
+        max-width: 900px;
+        margin: 0 auto;
+        padding-bottom: 120px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow-y: auto; 
+        max-height: 70vh;
+    }
+
+    .cart-item {
+        background: #2b1814;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-sizing: border-box;
+    }
+
+    .item-name { font-size: 20px; font-weight: bold; width: 30%; text-align: left; }
+    .item-price { opacity: 0.8; width: 20%; text-align: center; }
+    .qty-box { display: flex; justify-content: center; align-items: center; width: 30%; gap: 10px; }
+    .qty-box button { padding: 6px 12px; border: none; background: #f5d6a1; font-weight: bold; border-radius: 5px; cursor: pointer; }
+    .remove-btn { background: #ff5e5e; padding: 8px 15px; border: none; color: white; font-weight: bold; border-radius: 5px; cursor: pointer; width: 10%; }
+
+    .checkout-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: #3a211b;
+        padding: 20px;
+        display: flex;
+        justify-content: center; 
+        align-items: center;
+        border-top: 3px solid #f5d6a1;
+    }
+
+    .checkout-bar h3 { margin: 0; font-size: 22px; margin-right: 20px; }
+    .checkout-btn {
+        background: #f5d6a1;
+        padding: 12px 20px;
+        border-radius: 10px;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+        width: 200px;
+        box-sizing: border-box;
+    }
+    .checkout-btn:hover { background-color: #ffb97e; }
+
+
+    .popup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.8);
+        background: #2b1814;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        width: 300px;
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.3s ease-in-out;
+        border: 2px solid #f5d6a1;
+        color: #f5d6a1;
+        z-index: 1000;
+    }
+    .popup.show {
+        opacity: 1;
+        pointer-events: all;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    .popup h2 { margin-bottom: 10px; font-size: 28px; }
+    .popup p { font-size: 16px; }
+    .popup button {
+        background: #f5d6a1;
+        color: #2b1814;
+        border: none;
+        padding: 10px 18px;
+        margin-top: 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .popup button:hover { background: #ffb97e; }
+
+</style>
+</head>
+<body>
+
+<button class="logout-btn" onclick="showLogoutPopup()">Logout</button>
+
+<h1>Your Cart</h1>
+
+<div class="cart-container" id="cartItems"></div>
+
+<div class="checkout-bar">
+    <h3>Total: RM <span id="totalPrice">0.00</span></h3>
+    <button class="checkout-btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+</div>
+
+
+<div class="popup" id="logoutPopup">
+    <h2>Logged Out</h2>
+    <p>You have successfully logged out.</p>
+    <button onclick="closeLogoutPopup()">OK</button>
+</div>
+
+
+<div class="popup" id="orderPopup">
+    <h2>Order Successful!</h2>
+    <p>Thank you for your order. Your delicious treats will be prepared soon. Redirecting to homepage...</p>
+</div>
+
+<script>
+
+function showLogoutPopup() {
+    sessionStorage.clear();
+    const popup = document.getElementById("logoutPopup");
+    popup.classList.add("show");
+    setTimeout(() => {
+        popup.classList.remove("show");
+        window.location.href = "index.html";
+    }, 2000);
+}
+
+function closeLogoutPopup() {
+    document.getElementById("logoutPopup").classList.remove("show");
+    window.location.href = "index.html";
+}
+
+// Cart functions
+function getCart() { return JSON.parse(sessionStorage.getItem("cart")) || []; }
+function saveCart(cart) { sessionStorage.setItem("cart", JSON.stringify(cart)); }
+function updateQuantity(name, change) {
+    let cart = getCart();
+    let item = cart.find(i => i.name === name);
+    if (!item) return;
+    item.quantity += change;
+    if (item.quantity <= 0) { cart = cart.filter(i => i.name !== name); }
+    saveCart(cart);
+    renderCart();
+}
+function removeItem(name) {
+    let cart = getCart().filter(i => i.name !== name);
+    saveCart(cart);
+    renderCart();
+}
+function calculateTotal(cart) {
+    return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
+function renderCart() {
+    const cart = getCart();
+    const container = document.getElementById("cartItems");
+    container.innerHTML = "";
+
+    if (cart.length === 0) {
+        container.innerHTML = "<p style='text-align:center; opacity:0.6;'>Your cart is empty.</p>";
+        document.getElementById("totalPrice").textContent = "0.00";
+        return;
+    }
+
+    let total = 0;
+    cart.forEach(item => {
+        const subtotal = (item.price * item.quantity).toFixed(2);
+        total += parseFloat(subtotal);
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+            <div class="item-name">${item.name}</div>
+            <div class="item-price">RM ${item.price.toFixed(2)}</div>
+            <div class="qty-box">
+                <button onclick="updateQuantity('${item.name}', -1)">-</button>
+                <span>${item.quantity}</span>
+                <button onclick="updateQuantity('${item.name}', 1)">+</button>
+            </div>
+            <button class="remove-btn" onclick="removeItem('${item.name}')">Remove</button>
+        `;
+        container.appendChild(row);
+    });
+
+    document.getElementById("totalPrice").textContent = total.toFixed(2);
+}
+
+
+function proceedToCheckout() {
+    const cart = getCart();
+    if(cart.length === 0) return;
+
+
+    const order = cart.map(item => ({
+        item: item.name,
+        quantity: item.quantity,
+        total: item.price * item.quantity
+    }));
+    const existingOrders = JSON.parse(localStorage.getItem("orders") || "[]");
+    existingOrders.push(...order);
+    localStorage.setItem("orders", JSON.stringify(existingOrders));
+
+
+    document.getElementById("cartItems").style.display = 'none';
+    document.querySelector('.checkout-bar').style.display = 'none';
+
+
+    const popup = document.getElementById("orderPopup");
+    popup.classList.add("show");
+
+
+    sessionStorage.removeItem("cart");
+
+
+    setTimeout(() => {
+        popup.classList.remove("show");
+        window.location.href = "index.html";
+    }, 3000);
+}
+
+window.onload = renderCart;
+</script>
+
+</body>
+</html>

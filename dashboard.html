@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Mocha & Co</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #2b1f17;
+            color: #f8e8d0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background: #3b2c23;
+            padding: 14px 24px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            color: #d4af7f;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+        }
+
+        .wrap {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: #3b2c23;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            margin-bottom: 30px;
+        }
+
+        .panel h3 {
+            color: #d4af7f;
+            margin-bottom: 16px;
+            font-family: 'Great Vibes', cursive;
+            font-size: 28px;
+        }
+
+        canvas {
+            background: #2b1f17;
+            border-radius: 12px;
+        }
+
+        .sales-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #3b2c23;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .sales-table th, .sales-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #4b382b;
+        }
+
+        .sales-table th {
+            background: #4b382b;
+            color: #d4af7f;
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .sales-table tr:hover {
+            background: #5a4437;
+        }
+
+        .sales-table td {
+            color: #f8e8d0;
+        }
+
+        .error-message {
+            text-align: center;
+            color: red;
+            font-size: 24px;
+            margin-top: 100px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    Mocha & Co Dashboard
+</div>
+
+<div class="wrap" id="dashboardContent">
+
+
+    <div class="panel">
+        <h3>Menu Sales Record</h3>
+        <canvas id="salesChart" height="120"></canvas>
+    </div>
+
+    <div class="panel">
+        <h3>All Menu Sales</h3>
+        <table class="sales-table" id="salesTable">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Menu Item</th>
+                    <th>Quantity Sold</th>
+                    <th>Total Sales (RM)</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+<div id="accessDeniedMessage" class="error-message" style="display: none;">
+    <h2>Access Denied!</h2>
+    <p>You do not have permission to access this dashboard. Please contact the administrator.</p>
+</div>
+
+<script>
+
+let adminPassword = "Admin@123"; //  admin password here
+let entered = prompt("Enter admin password to access dashboard:");
+
+if (entered !== adminPassword) {
+    
+
+    document.getElementById("dashboardContent").style.display = 'none';
+    document.getElementById("accessDeniedMessage").style.display = 'block';
+} else {
+   
+    const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+
+    
+    const salesData = {};
+    orders.forEach(order => {
+        if (!salesData[order.item]) {
+            salesData[order.item] = { quantity: 0, total: 0 };
+        }
+        salesData[order.item].quantity += order.quantity;
+        salesData[order.item].total += order.total;
+    });
+
+    
+    const menuItems = Object.keys(salesData);
+    const quantities = menuItems.map(item => salesData[item].quantity);
+
+    
+    const ctx = document.getElementById('salesChart');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: menuItems,
+            datasets: [{
+                label: 'Units Sold',
+                data: quantities,
+                backgroundColor: menuItems.map(() => 'rgba(212,175,127,0.8)'),
+                borderColor: menuItems.map(() => 'rgba(212,175,127,1)'),
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { labels: { color: '#f8e8d0', font: { size: 14 } } },
+                tooltip: { backgroundColor: '#3b2c23', titleColor: '#d4af7f', bodyColor: '#f8e8d0' }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#f8e8d0' } },
+                x: { ticks: { color: '#f8e8d0' } }
+            }
+        }
+    });
+
+    
+    const tbody = document.querySelector("#salesTable tbody");
+    let no = 1;
+    menuItems.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${no++}</td>
+            <td>${item}</td>
+            <td>${salesData[item].quantity}</td>
+            <td>${salesData[item].total.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SugarCloudCafe — Reservation</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        margin: 0;
+        padding: 20px;
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(to bottom, #1b0f0a, #2a1b0d);
+        color: #fff;
+        position: relative;
+    }
+
+    .container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        max-width: 480px;
+        margin: 80px auto 0;
+        padding: 30px 25px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5),
+                    inset 0 0 40px rgba(255,200,150,0.07);
+        border: 1px solid rgba(255,220,180,0.15);
+    }
+
+    h2 {
+        text-align: center;
+        font-size: 50px;
+        font-family: "Great Vibes", cursive;
+        color: #ffddb8;
+        margin-bottom: 15px;
+        text-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 15px;
+        color: #ffddb8;
+        font-weight: 500;
+    }
+
+    .input-box {
+        width: 100%;
+        height: 50px;
+        padding: 12px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 12px;
+        border: 1px solid rgba(255,200,150,0.3);
+        color: white;
+        font-size: 15px;
+        margin-bottom: 18px;
+        box-sizing: border-box;
+        transition: 0.3s;
+        appearance: none;
+    }
+
+    .input-box:focus {
+        outline: none;
+        border-color: #e2c1a9;
+        background: rgba(255,255,255,0.15);
+        box-shadow: 0 0 10px rgba(255,220,180,0.4);
+    }
+
+    textarea.input-box {
+        height: 120px;
+        resize: none;
+        padding-top: 12px;
+    }
+
+    select.input-box option {
+        color: #3b2316;
+        background: #ffddb8;
+    }
+
+    button.submit-btn {
+        width: 100%;
+        height: 50px;
+        background: linear-gradient(to right, #e2c1a9, #ffddb8);
+        border: none;
+        border-radius: 14px;
+        color: #3b2316;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        transition: 0.3s;
+    }
+    button.submit-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.6);
+    }
+
+    .small-note {
+        text-align: center;
+        font-size: 14px;
+        margin-top: 10px;
+        color: #e8d6c4;
+    }
+
+    @media(max-width: 480px) {
+        h2 {
+            font-size: 42px;
+        }
+        .container {
+            padding: 25px 15px;
+        }
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none; 
+        position: fixed;
+        z-index: 1000; 
+        left: 0;
+        top: 0;
+        width: 100%; 
+        height: 100%; 
+        overflow: auto; 
+        background-color: rgba(0,0,0,0.7); 
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+        background: linear-gradient(to bottom right, #ffddb8, #e2c1a9);
+        color: #3b2316;
+        margin: 15% auto;
+        padding: 30px;
+        border-radius: 20px;
+        width: 80%;
+        max-width: 400px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        animation: fadeIn 0.5s ease;
+    }
+
+    .modal-content h3 {
+        font-family: "Great Vibes", cursive;
+        font-size: 36px;
+        margin-bottom: 15px;
+    }
+
+    .modal-content p {
+        font-size: 16px;
+        margin-bottom: 25px;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(-20px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Reservation</h2>
+
+    <form id="reservationForm" action="reservation_process.php" method="POST" onsubmit="return showModal(event)">
+        <label>Full Name</label>
+        <input type="text" name="full_name" class="input-box" placeholder="Your Name" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email" class="input-box" placeholder="example@gmail.com" required>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone" class="input-box" placeholder="012-3456789" required>
+
+        <label>Date</label>
+        <input type="date" name="date" class="input-box" required>
+
+        <label>Time</label>
+        <input type="time" name="time" class="input-box" required>
+
+        <label>Number of Guests</label>
+        <select name="guests" class="input-box" required>
+            <option value="" disabled selected>Select guests</option>
+            <option value="1">1 Person</option>
+            <option value="2">2 People</option>
+            <option value="3">3 People</option>
+            <option value="4">4 People</option>
+            <option value="5">5 People</option>
+            <option value="6">6 People</option>
+            <option value="7">7 People</option>
+            <option value="8">8 People</option>
+        </select>
+
+        <label>Special Request (Optional)</label>
+        <textarea name="remarks" class="input-box" placeholder="Example: Birthday setup, baby chair..."></textarea>
+
+        <button type="submit" class="submit-btn">Submit Reservation</button>
+
+        <p class="small-note">We will contact you once your reservation is confirmed.</p>
+    </form>
+</div>
+
+<div id="confirmationModal" class="modal">
+    <div class="modal-content">
+        <h3>Reservation Received!</h3>
+        <p>Thank you for choosing SugarCloud Cafe. Your reservation has been successfully submitted. You will be redirected to the homepage shortly.</p>
+    </div>
+</div>
+
+<script>
+    function showModal(event) {
+        event.preventDefault(); 
+        document.getElementById('confirmationModal').style.display = 'block';
+        
+        setTimeout(() => {
+            window.location.href = "index.html"; 
+        }, 3000);
+        return false;
+    }
+</script>
+
+</body>
+</html>
